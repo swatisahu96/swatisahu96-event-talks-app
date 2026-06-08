@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Talks Event Schedule</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        .search-container {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .search-container label {
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .search-container input[type="text"] {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 70%;
+            max-width: 300px;
+        }
+        .schedule-item {
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+            display: flex;
+            align-items: flex-start;
+        }
+        .schedule-item:last-child {
+            border-bottom: none;
+        }
+        .time {
+            font-weight: bold;
+            width: 120px;
+            flex-shrink: 0;
+            color: #555;
+        }
+        .details {
+            flex-grow: 1;
+        }
+        .talk-title {
+            font-size: 1.2em;
+            color: #3498db;
+            margin-bottom: 5px;
+        }
+        .speakers {
+            font-style: italic;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .categories {
+            font-size: 0.9em;
+            color: #888;
+            margin-bottom: 10px;
+        }
+        .description {
+            line-height: 1.6;
+        }
+        .break-item {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        @media (max-width: 600px) {
+            .schedule-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .time {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Tech Talks Event Schedule</h1>
+
+        <div class="search-container">
+            <label for="categorySearch">Search by Category:</label>
+            <input type="text" id="categorySearch" placeholder="e.g., AI, WebDev">
+        </div>
+
+        <div id="schedule">
+            <!-- Schedule items will be loaded here by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        const talksData = [
+            {
+                title: "Introduction to Quantum Computing",
+                speakers: ["Dr. Alice Smith"],
+                category: ["Quantum Physics", "AI", "Future Tech"],
+                duration: 60,
+                description: "An overview of the principles of quantum computing and its potential impact on various industries."
+            },
+            {
+                title: "Advanced JavaScript Patterns",
+                speakers: ["Bob Johnson", "Carol White"],
+                category: ["Web Development", "Programming", "JavaScript"],
+                duration: 60,
+                description: "Deep dive into modern JavaScript patterns and best practices for building scalable applications."
+            },
+            {
+                title: "Demystifying Machine Learning Pipelines",
+                speakers: ["David Green"],
+                category: ["Machine Learning", "Data Science", "AI"],
+                duration: 60,
+                description: "Understanding the end-to-end process of building and deploying machine learning models."
+            },
+            {
+                title: "Building Resilient Microservices with Node.js",
+                speakers: ["Eve Brown"],
+                category: ["Backend Development", "Node.js", "Microservices"],
+                duration: 60,
+                description: "Strategies and tools for creating robust and fault-tolerant microservices using Node.js."
+            },
+            {
+                title: "The Art of UI/UX Design for Developers",
+                speakers: ["Frank Black", "Grace Lee"],
+                category: ["UI/UX", "Design", "Frontend"],
+                duration: 60,
+                description: "Practical tips and principles for developers to create intuitive and aesthetically pleasing user interfaces."
+            },
+            {
+                title: "Cybersecurity Essentials for Web Applications",
+                speakers: ["Henry Wilson"],
+                category: ["Cybersecurity", "Web Development", "Security"],
+                duration: 60,
+                description: "Key security considerations and practices for developing and deploying secure web applications."
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const scheduleDiv = document.getElementById('schedule');
+            const categorySearchInput = document.getElementById('categorySearch');
+
+            // --- Schedule Generation Logic ---
+            function generateSchedule(filterCategory = '') {
+                scheduleDiv.innerHTML = ''; // Clear previous schedule
+
+                let currentTime = new Date();
+                currentTime.setHours(10, 0, 0); // Event starts at 10:00 AM
+
+                let talksToRender = [];
+
+                // Pre-filter talks based on category for rendering
+                if (filterCategory) {
+                    const searchLower = filterCategory.toLowerCase();
+                    talksToRender = talksData.filter(talk =>
+                        talk.category.some(cat => cat.toLowerCase().includes(searchLower))
+                    );
+                } else {
+                    talksToRender = talksData;
+                }
+
+                // If filtering, we just render the filtered talks sequentially.
+                // The lunch break is only added in the full, unfiltered schedule.
+                if (filterCategory === '') {
+                    talksToRender.forEach((talk, index) => {
+                        renderTalk(talk, currentTime);
+                        currentTime.setMinutes(currentTime.getMinutes() + talk.duration); // Add talk duration
+
+                        if (index < talksData.length - 1) { // Apply transition after each talk, except the very last one
+                            currentTime.setMinutes(currentTime.getMinutes() + 10); // Add 10 minutes for transition
+                        }
+
+                        // Add lunch break after the 3rd talk (0-indexed, so index 2)
+                        if (index === 2) {
+                            renderBreak(currentTime, "Lunch Break", 60);
+                            currentTime.setMinutes(currentTime.getMinutes() + 60); // Add 1 hour for lunch
+                        }
+                    });
+                } else {
+                     // When filtered, just display the filtered talks without considering full schedule breaks/transitions
+                     talksToRender.forEach((talk, index) => {
+                        renderTalk(talk, currentTime);
+                        currentTime.setMinutes(currentTime.getMinutes() + talk.duration); // Add talk duration
+                        if (index < talksToRender.length - 1) {
+                            currentTime.setMinutes(currentTime.getMinutes() + 10); // Add 10 minutes for transition
+                        }
+                     });
+                }
+
+
+                if (talksToRender.length === 0 && filterCategory !== '') {
+                    scheduleDiv.innerHTML = '<p style="text-align: center; margin-top: 20px;">No talks found for the selected category.</p>';
+                }
+            }
+
+            function formatTime(date) {
+                const hours = date.getHours();
+                const minutes = date.getMinutes();
+                const ampm = hours >= 12 ? 'PM' : 'AM';
+                const formattedHours = hours % 12 || 12; // Convert 0 to 12 for 12-hour format
+                const formattedMinutes = minutes < 10 ? '0' + minutes : minutes;
+                return `${formattedHours}:${formattedMinutes} ${ampm}`;
+            }
+
+            function renderTalk(talk, startTime) {
+                const endTime = new Date(startTime.getTime());
+                endTime.setMinutes(endTime.getMinutes() + talk.duration);
+
+                const talkElement = document.createElement('div');
+                talkElement.classList.add('schedule-item');
+                talkElement.innerHTML = `
+                    <div class="time">${formatTime(startTime)} - ${formatTime(endTime)}</div>
+                    <div class="details">
+                        <div class="talk-title">${talk.title}</div>
+                        <div class="speakers">Speakers: ${talk.speakers.join(', ')}</div>
+                        <div class="categories">Categories: ${talk.category.join(', ')}</div>
+                        <div class="description">${talk.description}</div>
+                    </div>
+                `;
+                scheduleDiv.appendChild(talkElement);
+            }
+
+            function renderBreak(startTime, title, duration) {
+                const endTime = new Date(startTime.getTime());
+                endTime.setMinutes(endTime.getMinutes() + duration);
+
+                const breakElement = document.createElement('div');
+                breakElement.classList.add('break-item');
+                breakElement.innerHTML = `
+                    ${formatTime(startTime)} - ${formatTime(endTime)}: ${title}
+                `;
+                scheduleDiv.appendChild(breakElement);
+            }
+
+            // --- Search Functionality ---
+            categorySearchInput.addEventListener('input', (event) => {
+                generateSchedule(event.target.value);
+            });
+
+            // Initial schedule generation on page load
+            generateSchedule();
+        });
+    </script>
+</body>
+</html>
